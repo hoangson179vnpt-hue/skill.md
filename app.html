@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Video Creator Tool</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
+        .container { max-width: 600px; margin: 0 auto; background: #1e293b; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+        h2 { color: #38bdf8; margin-top: 0; }
+        label { display: block; margin-top: 15px; font-weight: bold; color: #cbd5e1; }
+        textarea, select, input { width: 100%; padding: 12px; margin-top: 5px; background: #0f172a; border: 1px solid #334155; color: white; border-radius: 8px; box-sizing: border-box; font-size: 16px; }
+        button { background: #0284c7; color: white; border: none; padding: 12px 20px; width: 100%; border-radius: 8px; margin-top: 20px; font-size: 16px; font-weight: bold; cursor: pointer; transition: background 0.2s; }
+        button:hover { background: #0ea5e9; }
+        #status { margin-top: 15px; padding: 10px; border-radius: 6px; text-align: center; font-weight: bold; }
+        .loading { background: #ca8a04; }
+        .success { background: #16a34a; }
+        .error { background: #dc2626; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🎬 AI Video Master Tool</h2>
+    <p style="color: #94a3b8; font-size: 14px;">Công cụ cá nhân hóa dựa trên quy trình Skill đã lưu.</p>
+
+    <label for="prompt">Nhập ý tưởng / Prompt video (Tiếng Anh tối ưu nhất):</label>
+    <textarea id="prompt" rows="4" placeholder="Ví dụ: Cinematic drone shot over a peaceful Vietnamese village..."></textarea>
+
+    <label for="ratio">Tỷ lệ khung hình:</label>
+    <select id="ratio">
+        <option value="9:16">9:16 (TikTok / Reels / Shorts)</option>
+        <option value="16:9">16:9 (YouTube / Ngang)</option>
+    </select>
+
+    <button onclick="startCreateVideo()">🚀 Tạo Video Ngay</button>
+
+    <div id="status"></div>
+</div>
+
+<script>
+    async function startCreateVideo() {
+        const prompt = document.getElementById('prompt').value.trim();
+        const ratio = document.getElementById('ratio').value;
+        const statusDiv = document.getElementById('status');
+
+        if (!prompt) {
+            alert('Vui lòng nhập nội dung prompt!');
+            return;
+        }
+
+        statusDiv.className = 'loading';
+        statusDiv.innerText = '⏳ Đang kết nối và gửi yêu cầu tạo video...';
+
+        // Giả lập tiến trình gọi API hoặc tích hợp API của bạn tại đây
+        setTimeout(() => {
+            statusDiv.className = 'success';
+            statusDiv.innerText = '✅ Đã gửi yêu cầu thành công! Hệ thống đang render video.';
+        }, 2000);
+    }
+</script>
+
+</body>
+</html>
