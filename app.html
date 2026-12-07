@@ -3,60 +3,152 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Video Creator Tool</title>
+    <title>AI Video Master Studio</title>
     <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
-        .container { max-width: 600px; margin: 0 auto; background: #1e293b; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
-        h2 { color: #38bdf8; margin-top: 0; }
-        label { display: block; margin-top: 15px; font-weight: bold; color: #cbd5e1; }
-        textarea, select, input { width: 100%; padding: 12px; margin-top: 5px; background: #0f172a; border: 1px solid #334155; color: white; border-radius: 8px; box-sizing: border-box; font-size: 16px; }
-        button { background: #0284c7; color: white; border: none; padding: 12px 20px; width: 100%; border-radius: 8px; margin-top: 20px; font-size: 16px; font-weight: bold; cursor: pointer; transition: background 0.2s; }
-        button:hover { background: #0ea5e9; }
-        #status { margin-top: 15px; padding: 10px; border-radius: 6px; text-align: center; font-weight: bold; }
-        .loading { background: #ca8a04; }
-        .success { background: #16a34a; }
-        .error { background: #dc2626; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 16px; }
+        .container { max-width: 600px; margin: 0 auto; background: #1e293b; padding: 20px; border-radius: 14px; box-shadow: 0 4px 15px rgba(0,0,0,0.4); }
+        h2 { color: #38bdf8; margin-top: 0; font-size: 22px; display: flex; align-items: center; gap: 8px; }
+        label { display: block; margin-top: 14px; font-weight: 600; color: #cbd5e1; font-size: 14px; }
+        textarea, select, input[type="password"], input[type="file"] { width: 100%; padding: 12px; margin-top: 6px; background: #0f172a; border: 1px solid #334155; color: white; border-radius: 8px; box-sizing: border-box; font-size: 15px; }
+        .btn-primary { background: #0284c7; color: white; border: none; padding: 14px; width: 100%; border-radius: 8px; margin-top: 18px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        .btn-primary:active { background: #0369a1; }
+        .btn-copy { background: #334155; color: #38bdf8; border: 1px solid #475569; padding: 8px 12px; border-radius: 6px; font-size: 13px; font-weight: bold; cursor: pointer; margin-top: 8px; }
+        .result-box { margin-top: 20px; background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 15px; display: none; }
+        .result-title { color: #4ade80; font-weight: bold; margin-bottom: 8px; font-size: 14px; }
+        .prompt-text { white-space: pre-wrap; font-size: 14px; line-height: 1.5; color: #e2e8f0; }
+        .quick-links { display: flex; gap: 10px; margin-top: 15px; }
+        .quick-links a { flex: 1; text-align: center; background: #1e293b; border: 1px solid #38bdf8; color: #38bdf8; text-decoration: none; padding: 10px; border-radius: 8px; font-size: 13px; font-weight: bold; }
+        .api-note { font-size: 12px; color: #94a3b8; margin-top: 4px; }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h2>🎬 AI Video Master Tool</h2>
-    <p style="color: #94a3b8; font-size: 14px;">Công cụ cá nhân hóa dựa trên quy trình Skill đã lưu.</p>
+    <h2>🎬 AI Video Master Studio</h2>
 
-    <label for="prompt">Nhập ý tưởng / Prompt video (Tiếng Anh tối ưu nhất):</label>
-    <textarea id="prompt" rows="4" placeholder="Ví dụ: Cinematic drone shot over a peaceful Vietnamese village..."></textarea>
+    <label for="apiKey">🔑 Gemini API Key (Chỉ cần nhập 1 lần):</label>
+    <input type="password" id="apiKey" placeholder="Dán mã AIzaSy... của bạn vào đây" onchange="saveKey()">
+    <div class="api-note">Key được lưu an toàn ngay trên trình duyệt điện thoại của bạn.</div>
 
-    <label for="ratio">Tỷ lệ khung hình:</label>
-    <select id="ratio">
-        <option value="9:16">9:16 (TikTok / Reels / Shorts)</option>
-        <option value="16:9">16:9 (YouTube / Ngang)</option>
+    <label for="mode">🎯 Chế độ làm video:</label>
+    <select id="mode" onchange="toggleImageInput()">
+        <option value="text">Text-to-Video (Từ ý tưởng / văn bản)</option>
+        <option value="image">Image-to-Video (Tạo chuyển động từ ảnh mẫu)</option>
     </select>
 
-    <button onclick="startCreateVideo()">🚀 Tạo Video Ngay</button>
+    <div id="imageSection" style="display: none;">
+        <label for="imageFile">🖼️ Chọn ảnh sản phẩm / nhân vật từ điện thoại:</label>
+        <input type="file" id="imageFile" accept="image/*" onchange="previewImage()">
+        <img id="preview" style="max-width: 100%; max-height: 200px; margin-top: 10px; border-radius: 8px; display: none;">
+    </div>
 
-    <div id="status"></div>
+    <label for="idea">✍️ Ý tưởng video của bạn (Tiếng Việt):</label>
+    <textarea id="idea" rows="3" placeholder="Ví dụ: Quảng cáo áo thun nam 99K chất vải mát, quay cận cảnh..."></textarea>
+
+    <label for="ratio">📐 Tỷ lệ khung hình:</label>
+    <select id="ratio">
+        <option value="9:16">9:16 (TikTok / Reels / Shorts)</option>
+        <option value="16:9">16:9 (YouTube ngang)</option>
+    </select>
+
+    <button class="btn-primary" id="generateBtn" onclick="generateWorkflow()">⚡ Tạo Kịch Bản & Prompt Chuẩn</button>
+
+    <div class="result-box" id="resultBox">
+        <div class="result-title">✅ KẾT QUẢ TỐI ƯU THEO SKILL:</div>
+        <div class="prompt-text" id="outputText"></div>
+        <button class="btn-copy" onclick="copyPrompt()">📋 Sao chép Prompt tiếng Anh</button>
+
+        <div class="quick-links">
+            <a href="https://klingai.com" target="_blank">Mở Kling AI ↗</a>
+            <a href="https://lumalabs.ai/dream-machine" target="_blank">Mở Luma AI ↗</a>
+        </div>
+    </div>
 </div>
 
 <script>
-    async function startCreateVideo() {
-        const prompt = document.getElementById('prompt').value.trim();
-        const ratio = document.getElementById('ratio').value;
-        const statusDiv = document.getElementById('status');
+    let base64Image = "";
+    let englishPromptOnly = "";
 
-        if (!prompt) {
-            alert('Vui lòng nhập nội dung prompt!');
-            return;
+    // Tự động tải lại API Key đã lưu trên điện thoại
+    window.onload = () => {
+        const savedKey = localStorage.getItem('gemini_video_key');
+        if (savedKey) document.getElementById('apiKey').value = savedKey;
+    };
+
+    function saveKey() {
+        localStorage.setItem('gemini_video_key', document.getElementById('apiKey').value.trim());
+    }
+
+    function toggleImageInput() {
+        const mode = document.getElementById('mode').value;
+        document.getElementById('imageSection').style.display = mode === 'image' ? 'block' : 'none';
+    }
+
+    function previewImage() {
+        const file = document.getElementById('imageFile').files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const preview = document.getElementById('preview');
+            preview.src = e.target.result;
+            preview.style.display = 'block';
+            base64Image = e.target.result.split(',')[1];
+        };
+        reader.readAsDataURL(file);
+    }
+
+    async function generateWorkflow() {
+        const apiKey = document.getElementById('apiKey').value.trim();
+        const idea = document.getElementById('idea').value.trim();
+        const mode = document.getElementById('mode').value;
+        const ratio = document.getElementById('ratio').value;
+        const btn = document.getElementById('generateBtn');
+
+        if (!apiKey) { alert('Vui lòng nhập Gemini API Key (lấy miễn phí tại Google AI Studio)!'); return; }
+        if (!idea) { alert('Vui lòng nhập ý tưởng video!'); return; }
+
+        btn.innerText = '⏳ Đang phân tích theo Skill...';
+        btn.disabled = true;
+
+        const systemInstruction = `Bạn là chuyên gia sản xuất video AI theo quy chuẩn Skill AI Video Master Generator.
+Nhiệm vụ: Từ ý tưởng của người dùng, hãy trả về đúng 2 phần rõ ràng:
+1. KỊCH BẢN NGẮN (Tiếng Việt): Chia làm 3 phần Hook (0-3s), Thân bài (3-12s), CTA (12-20s) kèm lời thoại ngắn gọn.
+2. PROMPT TẠO VIDEO (Tiếng Anh): Viết 1 đoạn prompt tiếng Anh chi tiết, chuẩn điện ảnh (${mode === 'image' ? 'tập trung mô tả chuyển động camera và vật thể từ ảnh gốc, không làm biến dạng chủ thể' : 'mô tả đầy đủ chủ thể, bối cảnh, ánh sáng, chuyển động camera'}), tỷ lệ khung hình ${ratio}. Đặt đoạn prompt tiếng Anh này trong cặp dấu ngoặc vuông [[...]] để hệ thống trích xuất.`;
+
+        const parts = [{ text: `${systemInstruction}\n\nÝ tưởng người dùng: ${idea}` }];
+        if (mode === 'image' && base64Image) {
+            parts.push({ inline_data: { mime_type: "image/jpeg", data: base64Image } });
         }
 
-        statusDiv.className = 'loading';
-        statusDiv.innerText = '⏳ Đang kết nối và gửi yêu cầu tạo video...';
+        try {
+            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ contents: [{ parts: parts }] })
+            });
 
-        // Giả lập tiến trình gọi API hoặc tích hợp API của bạn tại đây
-        setTimeout(() => {
-            statusDiv.className = 'success';
-            statusDiv.innerText = '✅ Đã gửi yêu cầu thành công! Hệ thống đang render video.';
-        }, 2000);
+            const data = await response.json();
+            if (data.error) throw new Error(data.error.message);
+
+            const fullText = data.candidates[0].content.parts[0].text;
+            
+            // Trích xuất riêng phần prompt tiếng Anh nằm trong [[...]]
+            const match = fullText.match(/\[\[(.*?)\]\]/s);
+            englishPromptOnly = match ? match[1].trim() : fullText;
+
+            document.getElementById('outputText').innerText = fullText.replace(/\[\[|\]\]/g, '');
+            document.getElementById('resultBox').style.display = 'block';
+        } catch (err) {
+            alert('Lỗi kết nối API: ' + err.message);
+        } finally {
+            btn.innerText = '⚡ Tạo Kịch Bản & Prompt Chuẩn';
+            btn.disabled = false;
+        }
+    }
+
+    function copyPrompt() {
+        navigator.clipboard.writeText(englishPromptOnly);
+        alert('Đã sao chép Prompt tiếng Anh! Hãy bấm mở Kling AI hoặc Luma AI bên dưới để dán vào.');
     }
 </script>
 
